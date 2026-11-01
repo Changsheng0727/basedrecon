@@ -1,0 +1,42 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true 
+
+$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
+require "./lib/cli.rb"
+require "rbconfig"
+
+TERMS_FILE = File.expand_path('../.accept_terms', __dir__)
+Gem.win_platform? ? (system "cls") : (system "clear")
+
+unless File.exist?(TERMS_FILE)
+    
+    puts "\033[32m" + <<~TERMS 
+        The developer of this project assumes no responsibility, 
+        under any circumstances, for any misuse, damages, or privacy violations 
+        resulting from the use of this tool. 
+
+        You are solely responsible 
+        for your own actions and agree to operate within legal boundaries.
+
+        Do you agree? (Y for yes, and N for no)
+    TERMS
+    print "\e[4;92mbasedrecon>\033[0m "
+    begin
+        accept = gets.chomp.downcase 
+        phrase = "Terms accepted. Welcome to BasedRecon!"
+        if ["y", "yes", "yeah"].include?(accept)
+            File.write(TERMS_FILE, "i agree!")
+            p = phrase.chars
+            p.each { |c| print "\033[92m#{c}"; sleep 0.03 }
+        else 
+            puts "\e[31m[-] You must accept the terms to use this tool. Exiting...\e[0m"
+            exit 
+        end 
+    rescue => error 
+        puts "\033[31m[-] Error: #{error.message}\033[0m"
+        exit 
+    end 
+end 
+sleep 2
+Gem.win_platform? ? (system "cls") : (system "clear")
+BasedRecon::CLI.run_program
