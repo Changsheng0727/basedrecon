@@ -95,7 +95,7 @@ class UsernameFinder
     @username = username
   end 
 
-  def finder
+  def run
     puts "\e[32m\n[*] Searching for '#{@username}' in #{SITES.size} sites...\e[0m\n\n"
     found = []
     threads = SITES.map do |site|

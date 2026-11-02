@@ -5,7 +5,8 @@ class CNPJRecon
     def initialize(cnpj)
         @cnpj = cnpj.gsub(/[^\d]/, "")
     end 
-    def cnpj_search 
+    
+    def run 
     if @cnpj.length != 14
       puts "\e[31m[-] Invalid CNPJ format. Must contain 14 digits.\e[0m"
       return

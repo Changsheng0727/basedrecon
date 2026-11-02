@@ -2,8 +2,8 @@
 # frozen_string_literal: true 
 
 $LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
-require "./lib/cli.rb"
-require "rbconfig"
+
+require "../lib/based_recon.rb"
 
 TERMS_FILE = File.expand_path('../.accept_terms', __dir__)
 Gem.win_platform? ? (system "cls") : (system "clear")
@@ -37,6 +37,7 @@ unless File.exist?(TERMS_FILE)
         exit 
     end 
 end 
-sleep 2
+
+sleep 1
 Gem.win_platform? ? (system "cls") : (system "clear")
-BasedRecon::CLI.run_program
+BasedRecon::Core.run_program

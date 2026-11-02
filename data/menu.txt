@@ -1,0 +1,12 @@
+SELECT AN OPTION [0-8]:
+
+1.  USERNAME RECON           Searches for a username across social networks and platforms
+2.  PHONE LOOKUP             Extracts carrier, geolocation, and line type from a phone number
+3.  CNPJ CORPORATE (BR)      Retrieves partners, capital, and registration data from a CNPJ
+4.  EMAIL FOOTPRINT          Checks data breaches, Gravatar hashes, and linked accounts
+5.  METADATA ANALYZER        Extracts hidden EXIF and document metadata from local files
+6.  DOMAIN & SUBDOMAINS      Maps WHOIS records, DNS entries, and exposed subdomains
+7.  SHODAN HOST              Enumerates open ports, services, and CVEs (Requires API Key)
+8.  API KEY MANAGER          Configure your third-party API keys (Shodan, HIBP, etc.)
+
+0.  EXIT                     Exit from BasedRecon to your terminal
