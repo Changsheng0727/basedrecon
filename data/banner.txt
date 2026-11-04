@@ -6,6 +6,7 @@
   ██████╔╝██║  ██║███████║███████╗██████╔╝██║  ██║███████╗╚██████╗╚██████╔╝██║ ╚████║
   ╚═════╝ ╚═╝  ╚═╝╚══════╝╚══════╝╚═════╝ ╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝
                                                                                 
-       =[ BasedRecon v0.1.0-dev                          ]=
-+ -- --=[ Open-Source Intelligence & Corporate Recon     ]=-- -- +
+       =[               BasedRecon v0.1.0-dev                     ]=
++ -- --=[ Open-Source Intelligence & Corporate/Identity Recon     ]=-- -- +
+       =[ Project URL https://github.com/iblamemateus/basedrecon  ]= 
 
