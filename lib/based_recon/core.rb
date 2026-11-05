@@ -4,8 +4,6 @@ require "tty-prompt"
 module BasedRecon
   class Core
     BANNER_PATH = File.expand_path("../../data/banner.txt", __dir__)
-    # thanks, gemini argon :)
-    
     OPTIONS = [
       {
         label: "1.  INDIVIDUAL & IDENTITY RECON   OSINT focused on people, emails, usernames, and phones",
@@ -48,12 +46,17 @@ module BasedRecon
             prompt: "target domain (e.g. company.com)"
           },
           {
-            label: "3.  SHODAN HOST RECON        Enumerates open ports, services, and CVEs",
+            label: "3.  SHODAN HOST RECON        Enumerates open ports, services, CVEs and Nmap Fast-Full Scan",
             class_name: "ShodanHost",
             prompt: "target IP or host"
           },
           {
-            label: "4.  WAYBACK SHADOW ARCHIVE   Hunts deleted files (.env, .pdf, .bak) in Archive.org",
+            label: "4.  IPGEOLOCATE              Get the exact geolocation of an IP address via the WHOIS API",
+            class_name: "IPGeolocate",
+            prompt: "target IP"
+          },
+          {
+            label: "5.  WAYBACK SHADOW ARCHIVE   Hunts deleted files (.env, .pdf, .bak) in Archive.org",
             class_name: "WaybackRecon",
             prompt: "target domain"
           }
@@ -105,49 +108,51 @@ module BasedRecon
     end
 
     private 
-    def self.open_submenu(category)
-      loop do
-        clear_screen
-        display_banner
-        prompt_title = "\n\e[4;92mbasedrecon\e[0m (\e[91m#{category[:context]}\e[0m)>"
+    class << self 
+      def open_submenu(category)
+        loop do
+          clear_screen
+          display_banner
+          prompt_title = "\n\e[4;92mbasedrecon\e[0m (\e[91m#{category[:context]}\e[0m)>"
 
-        mod_choice = PROMPT.select(prompt_title, cycle: true, per_page: 10) do |menu|
-          category[:modules].each { |mod| menu.choice(mod[:label], mod) }
-          menu.choice("99. RETURN TO MAIN MENU", :back)
+          mod_choice = PROMPT.select(prompt_title, cycle: true, per_page: 10) do |menu|
+            category[:modules].each { |mod| menu.choice(mod[:label], mod) }
+            menu.choice("99. RETURN TO MAIN MENU", :back)
+          end
+          break if mod_choice == :back
+          execute_module(mod_choice, category[:context])
         end
-        break if mod_choice == :back
-        execute_module(mod_choice, category[:context])
       end
-    end
 
-    def self.execute_module(mod_config, context_name)
-      class_ = Object.const_get(mod_config[:class_name])
-      if mod_config[:prompt]
-        ask_label = "\n\e[4;92mbasedrecon\e[0m (\e[91m#{context_name}\e[0m) [\e[96m#{mod_config[:prompt]}\e[0m]>"
-        target = PROMPT.ask(ask_label) do |q|
-          q.required(true, "\e[31m[!] Target cannot be empty!\e[0m")
-          q.modify(:strip)
+      def execute_module(mod_config, context_name)
+        class_ = Object.const_get(mod_config[:class_name])
+        if mod_config[:prompt]
+          ask_label = "\n\e[4;92mbasedrecon\e[0m (\e[91m#{context_name}\e[0m) [\e[96m#{mod_config[:prompt]}\e[0m]>"
+          target = PROMPT.ask(ask_label) do |q|
+            q.required(true, "\e[31m[!] Target cannot be empty!\e[0m")
+            q.modify(:strip)
+          end
+          class_.new(target).run
+        else
+          class_.new.run
         end
-        class_.new(target).run
-      else
-        class_.new.run
-      end
 
-      pause_screen
-    end
-    def self.clear_screen
-      Gem.win_platform? ? system("cls") : system("clear")
-    end
-    def self.display_banner
-      if File.exist?(BANNER_PATH)
-        puts "\e[92m#{File.read(BANNER_PATH)}\e[0m"
-      else
-        puts "\e[31m[!] Banner file not found at: #{BANNER_PATH}\e[0m"
+        pause_screen
       end
-    end
-    def self.pause_screen
-      puts "\033[90m-" * 50
-      PROMPT.keypress("\e[90mPress [ENTER] to return...\e[0m", keys: [:return])
-    end
+      def clear_screen
+        Gem.win_platform? ? system("cls") : system("clear")
+      end
+      def display_banner
+        if File.exist?(BANNER_PATH)
+          puts "\e[92m#{File.read(BANNER_PATH)}\e[0m"
+        else
+          puts "\e[31m[!] Banner file not found at: #{BANNER_PATH}\e[0m"
+        end
+      end
+      def pause_screen
+        puts "\033[90m-" * 50
+        PROMPT.keypress("\e[90mPress [ENTER] to return...\e[0m", keys: [:return])
+      end
+    end 
   end
 end
