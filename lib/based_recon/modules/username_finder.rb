@@ -110,9 +110,9 @@ class UsernameFinder
             found << target_url
           end
         rescue OpenURI::HTTPError
-          nil 
+          return nil 
         rescue StandardError
-          nil
+          return nil
         end
       end
     end

@@ -34,7 +34,7 @@ class IPGeolocate
         req["connection"].each do |key, value|
           next if value.to_s.empty?
           sleep(0.03)
-          puts "\e[92m[+]\e[0m \e[37m#{Key.capitalize.ljust(18)}:\e[0m #{v}"
+          puts "\e[92m[+]\e[0m \e[37m#{key.capitalize.ljust(18)}:\e[0m #{v}"
         end
       end
       puts "\e[90m#{'-' * 55}\e[0m"
