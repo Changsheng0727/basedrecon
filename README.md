@@ -64,7 +64,7 @@ BasedRecon follows a modular engineering approach, allowing independent reconnai
 ## Technical Overview
 
 - **Language:** Ruby
-- **Author** Mateus Vasconcelos (https://github.com/iblamemateus)
+- **Author:** Mateus Vasconcelos (https://github.com/iblamemateus)
 - **Interface:** Command-Line Interface (CLI)
 - **Project Type:** Open Source
 
