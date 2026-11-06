@@ -68,15 +68,15 @@ class ShodanHost
     random_ua = users_agent.sample
     response = URI.open(url, "User-Agent" => random_ua, read_timeout: 10).read
     return JSON.parse(response)
-  rescue OpenURI::HTTPError => e
-    puts "\e[33m[!]\e[0m Notice: #{e.message} (No Shodan records for this IP or invalid API limits)"
+  rescue OpenURI::HTTPError => error
+    puts "\e[33m[!]\e[0m Notice: #{error.message} (No Shodan records for this IP or invalid API limits)"
     return nil
   rescue StandardError => e
-    puts "\e[31m[-]\e[0m Connection error: #{e.message}"
+    puts "\e[31m[-]\e[0m Connection error: #{error.message}"
     return nil
   end
   def display_internetdb(ip, data)
-    puts "\n\e[92m- [1/2] SHODAN BASIC RECON (#{ip})\e[0m"
+    puts "\n\e[4;37- [1/2] SHODAN BASIC RECON (#{ip})\e[0m"
     puts "\e[92m[+]\e[0m Hostnames    : #{data['hostnames']&.any? ? data['hostnames'].join(', ') : 'None'}"
     puts "\e[92m[+]\e[0m Tags         : #{data['tags']&.any? ? data['tags'].join(', ') : 'None'}"
     if data["tags"]&.include?("cdn") || data["tags"]&.include?("cloud")
@@ -107,7 +107,7 @@ class ShodanHost
     end
   end
   def display_full_shodan(data)
-    puts "\n\e[92m- [2/2] SHODAN DEEP SERVICE BANNERS\e[0m"
+    puts "\n\e[4;37m[2/2] - SHODAN DEEP SERVICE BANNERS\e[0m"
     puts "\e[92m[+]\e[0m Organization : #{data['org'] || 'N/A'}"
     puts "\e[92m[+]\e[0m ISP / ASN    : #{data['isp']} (#{data['asn']})"
     puts "\e[92m[+]\e[0m Location     : #{data['city'] || 'Unknown'}, #{data['country_name'] || 'Unknown'}"

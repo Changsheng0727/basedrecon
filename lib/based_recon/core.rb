@@ -54,11 +54,6 @@ module BasedRecon
             label: "4.  IPGEOLOCATE              Get the exact geolocation of an IP address via the WHOIS API",
             class_name: "IPGeolocate",
             prompt: "target IP"
-          },
-          {
-            label: "5.  WAYBACK SHADOW ARCHIVE   Hunts deleted files (.env, .pdf, .bak) in Archive.org",
-            class_name: "WaybackRecon",
-            prompt: "target domain"
           }
         ]
       },
