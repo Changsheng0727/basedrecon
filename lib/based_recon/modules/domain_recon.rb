@@ -39,22 +39,21 @@ class DomainRecon
     puts "\n\e[4;37m[2/2] - SUBDOMAINS\e[0m"
     subdomains = []
     begin
-      ht_url = "https://api.hackertarget.com/hostsearch/?q=#{@domain}"
-      ht_res = URI.open(ht_url, "User-Agent" =>  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36", read_timeout: 10).read
+      url = "https://api.hackertarget.com/hostsearch/?q=#{@domain}"
+      res = URI.open(url, "User-Agent" =>  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36", read_timeout: 10).read
       
-      unless ht_res.include?("error") || ht_res.include?("API count exceeded")
+      unless res.include?("error") || res.include?("API count exceeded")
         ht_res.each_line do |line|
           host = line.split(",").first.to_s.strip.downcase
           subdomains << host if host.end_with?(@domain) && host != @domain
         end
       end
     rescue StandardError
-        return nil
     end
 
     begin
       crt_url = "https://crt.sh/?q=#{@domain}&output=json"
-      crt_res = URI.open(crt_url, "User-Agent" => "Mozilla/5.0", read_timeout: 15).read
+      crt_res = URI.open(crt_url, "User-Agent" => "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36", read_timeout: 15).read
       data = JSON.parse(crt_res)
 
       data.each do |entry|
@@ -64,7 +63,6 @@ class DomainRecon
         end
       end
     rescue StandardError
-        return nil 
     end
 
     subdomains.uniq!

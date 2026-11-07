@@ -3,7 +3,6 @@ require "json"
 require "resolv"
 require "tty-prompt"
 require "nmap/command"
-require "nmap/xml"
 require "tempfile"
 
 class ShodanHost
@@ -71,7 +70,7 @@ class ShodanHost
   rescue OpenURI::HTTPError => error
     puts "\e[33m[!]\e[0m Notice: #{error.message} (No Shodan records for this IP or invalid API limits)"
     return nil
-  rescue StandardError => e
+  rescue StandardError => error
     puts "\e[31m[-]\e[0m Connection error: #{error.message}"
     return nil
   end
@@ -134,39 +133,19 @@ class ShodanHost
     if ports && ports.any?
       puts "\n\e[33m[*] Starting targeted Nmap Service Scan (-sV) on #{ip} for ports: #{ports.join(', ')}...\e[0m"
     else
-      puts "\n\e[33m[*] No Shodan ports cached. Starting Fast Nmap Scan (-F -sV) on #{ip}...\e[0m"
+      puts "\n\e[33m[*] No Shodan ports cached. Starting Fast Nmap Scan (-F -sV) on #{ip}...\e[92m"
     end
     Tempfile.create(["basedrecon_nmap", ".xml"]) do |xml_file|
-      Nmap::Command.scan do |nmap|
-        nmap.service_scan = true
-        nmap.ports = ports
-        nmap.fast = true 
-        nmap.targets = ip
-        nmap.xml = xml_file.path
+      Nmap::Command.run do |nmap|
+        nmap.syn_scan       = true
+        nmap.os_fingerprint = true
+        nmap.service_scan   = true
+        nmap.targets        = ip
+        nmap.ports          = ports 
+        nmap.output_xml = xml_file.path
       end
-      parse_nmap_xml(xml_file.path)
     end
   rescue StandardError => error
     puts "\e[31m[-]\e[0m Nmap execution error: #{error.message}"
-  end
-  def parse_nmap_xml(xml_path)
-    puts "\n\e[92m- [3/3] REAL-TIME NMAP SCAN RESULTS\e[0m"
-    Nmap::XML.open(xml_path) do |xml|
-      xml.each_host do |host|
-        puts "\e[92m[+]\e[0m Host Status : #{host.status.state.upcase}"
-        if host.ports.empty?
-          puts "\e[33m[!]\e[0m No open ports responded during active scan."
-          next
-        end
-        puts "\n\e[36mPORT\t\tSTATE\t\tSERVICE\t\tVERSION\e[0m"
-        puts "\e[90m#{'-' * 65}\e[0m"
-        host.each_port do |port|
-          color = port.state == :open ? "\e[92m" : "\e[31m"
-          srv_name = port.service&.name || "unknown"
-          srv_ver = [port.service&.product, port.service&.version, port.service&.extra_info].compact.join(" ")
-          puts "#{port.number}/#{port.protocol}\t\t#{color}#{port.state}\e[0m\t\t#{srv_name.ljust(10)}\t#{srv_ver}"
-        end
-      end
-    end
   end
 end
