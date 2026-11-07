@@ -1,6 +1,7 @@
 
 .accept_terms
 .env
+Gemfile.lock
 
 __pycache__/
 *.pyc

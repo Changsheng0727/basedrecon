@@ -1,9 +1,7 @@
 require "exiftool"
 
 class Metadata
-  def initialize(file_path)
-    @file_path = file_path.strip.gsub(/\A['"]|['"]\z/, "")
-  end
+  def initialize(file_path); @file_path = file_path.strip.gsub(/\A['"]|['"]\z/, ""); end
   def run
     unless File.exist?(@file_path)
       puts "\n\e[31m[!]\e[0m Error! File path '#{@file_path}' doesn't exist."

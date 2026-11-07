@@ -13,9 +13,7 @@ class IPGeolocate
     "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36"
   ].freeze
 
-  def initialize(target)
-    @target = target.to_s.strip.gsub(%r{^https?://}, "").split("/").first
-  end
+  def initialize(target); @target = target.to_s.strip.gsub(%r{^https?://}, "").split("/").first; end
 
   def run
     ip = resolve_ip(@target)
@@ -34,7 +32,7 @@ class IPGeolocate
         req["connection"].each do |key, value|
           next if value.to_s.empty?
           sleep(0.03)
-          puts "\e[92m[+]\e[0m \e[37m#{key.capitalize.ljust(18)}:\e[0m #{v}"
+          puts "\e[92m[+]\e[0m \e[37m#{key.capitalize.ljust(18)}:\e[0m #{value}"
         end
       end
       puts "\e[90m#{'-' * 55}\e[0m"

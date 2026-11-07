@@ -3,9 +3,7 @@ require "open-uri"
 require "json"
 
 class DomainRecon
-  def initialize(target)
-    @domain = target.to_s.strip.downcase.sub(%r{^https?://}, "").split("/").first
-  end
+  def initialize(target); @domain = target.to_s.strip.downcase.sub(%r{^https?://}, "").split("/").first; end
   def run
     puts "\n\e[92m[*] Starting Domain Recon for: #{@domain}\e[0m"
     check_dns

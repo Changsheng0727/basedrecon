@@ -28,6 +28,7 @@ unless File.exist?(TERMS_FILE)
             File.write(TERMS_FILE, "i agree!")
             p = phrase.chars
             p.each { |c| print "\033[92m#{c}"; sleep 0.03 }
+            sleep 1
         else 
             puts "\e[31m[-] You must accept the terms to use this tool. Exiting...\e[0m"
             exit 
@@ -38,6 +39,5 @@ unless File.exist?(TERMS_FILE)
     end 
 end 
 
-sleep 1
 Gem.win_platform? ? (system "cls") : (system "clear")
 BasedRecon::Core.run_program

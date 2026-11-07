@@ -54,7 +54,7 @@ module BasedRecon
             label: "4.  IPGEOLOCATE              Get the exact geolocation of an IP address via the WHOIS API",
             class_name: "IPGeolocate",
             prompt: "target IP"
-          }
+          },
         ]
       },
       {

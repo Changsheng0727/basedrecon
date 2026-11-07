@@ -1,15 +1,11 @@
 # frozen_string_literal: true
-
 require "open-uri"
 require "json"
 require "digest"
 require "resolv"
 
 class EmailFootprint
-  def initialize(email)
-    @email = email.strip.downcase
-  end
-
+  def initialize(email); @email = email.strip.downcase; end
   def run
     unless valid_email?
       puts "\e[31m[-] Invalid email format!\e[0m"

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require "tty-prompt"
 require "json"
 require "open-uri"
@@ -13,7 +15,6 @@ class ApiKeyManager
     loop do
       puts "\n\e[92m-- API KEY MANAGER \e[0m"
       keys = self.class.load_keys
-
       shodan_status = keys["shodan"] ? "\e[92mConfigured (****#{keys['shodan'][-4..]})\e[0m" : "\e[31mNot Set\e[0m"
 
       choice = @prompt.select("\nSelect a service to configure:") do |menu|
@@ -23,18 +24,17 @@ class ApiKeyManager
       end
 
       case choice
-      when :shodan
-        configure_shodan(keys)
-      when :clear
-        clear_keys
-      when :back
-        break
+      when :shodan then configure_shodan(keys)
+      when :clear  then clear_keys
+      when :back   then break
       end
     end
   end
+
   def self.get_key(service)
     load_keys[service.to_s]
   end
+
   def self.load_keys
     return {} unless File.exist?(CONFIG_PATH)
 
@@ -42,8 +42,8 @@ class ApiKeyManager
   rescue JSON::ParserError
     return {}
   end
-  private
 
+  private
   def configure_shodan(keys)
     api_key = @prompt.mask("\n\e[92m[+]\e[0m Enter your Shodan API Key:") do |q|
       q.required(true, "\e[31m[!] API Key cannot be empty!\e[0m")
@@ -60,24 +60,23 @@ class ApiKeyManager
       puts "\e[31m[-] Invalid Shodan API Key! Changes were not saved.\e[0m"
     end
   end
+
   def valid_shodan_key?(key)
     url = "https://api.shodan.io/api-info?key=#{key}"
-    response = URI.open(url, read_timeout: 5).read
-    data = JSON.parse(response)
-    true
-  rescue OpenURI::HTTPError => error
-    puts "\e[31m[-]\e[0m HTTP Error: #{error.message} (Check if your key is correct...)"
-    false
+    URI.open(url, read_timeout: 5).read
+    return true
   rescue StandardError => error
-    puts "\e[31m[-]\e[0m Oops... Connection error: #{error.message}"
-    false
+    puts "\e[31m[-]\e[0m Validation Error: #{error.message}"
+    return false
   end
+
   def save_keys(keys)
     File.write(CONFIG_PATH, JSON.pretty_generate(keys))
     File.chmod(0o600, CONFIG_PATH) unless Gem.win_platform?
   end
+
   def clear_keys
-    if File.exist?(CONFIG_PATH) && @prompt.yes?("\e[31m[?]\e[0m Delete all saved API keys?...", default: false)
+    if File.exist?(CONFIG_PATH) && @prompt.yes?("\e[31m[?]\e[0m Delete all saved API keys?", default: false)
       File.delete(CONFIG_PATH)
       puts "\e[92m[+] All API keys removed.\e[0m"
     end
