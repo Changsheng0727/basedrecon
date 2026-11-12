@@ -88,7 +88,7 @@ class EmailFootprint
         puts "\e[32m[+]\e[0m Clean! No public breaches found for this email."
       end
     rescue OpenURI::HTTPError => error
-      if e.message.include?("404")
+      if error.message.include?("404")
         puts "\e[32m[+]\e[0m Clean! No public breaches found for this email."
       else
         puts "\e[31m[-]\e[0m Breach API returned: #{error.message}"

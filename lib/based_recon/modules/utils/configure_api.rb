@@ -5,7 +5,7 @@ require "json"
 require "open-uri"
 
 class ApiKeyManager
-  CONFIG_PATH = File.expand_path("../../../.api_keys.json", __dir__)
+  CONFIG_PATH = File.expand_path("../../../../.api_keys.json", __dir__)
 
   def initialize
     @prompt = TTY::Prompt.new(active_color: :green, interrupt: :signal)
