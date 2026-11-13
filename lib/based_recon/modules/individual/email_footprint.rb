@@ -1,4 +1,3 @@
-# frozen_string_literal: true
 require "open-uri"
 require "json"
 require "digest"
@@ -19,7 +18,7 @@ class EmailFootprint
 
   private
   def valid_email?
-    @email.match?(/\A[\w+\-.]+@[a-z\d\-]+(\.[a-z\d\-]+)*\.[a-z]+\z/i) # holy....
+    @email.match?(/\A[\w+\-.]+@[a-z\d\-]+(\.[a-z\d\-]+)*\.[a-z]+\z/i) # i hate regex
   end
   def check_dns_mx
     puts "\n\e[4;37m - [1/4] DOMAIN & MAIL SERVERS (MX)\e[0m"

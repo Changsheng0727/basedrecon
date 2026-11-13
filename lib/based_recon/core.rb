@@ -48,7 +48,7 @@ module BasedRecon
             prompt: "target CNPJ"
           },
           {
-            label: "2.  CORPORATE IDENTITY       Maps official RDAP owner, DMARC policy, and Azure AD Tenant",
+            label: "2.  CORPORATE IDENTITY       Maps official RDAP owner and DMARC policy",
             class_name: "CorporateIdentity",
             prompt: "target company domain (e.g. company.com)"
           },
@@ -63,8 +63,8 @@ module BasedRecon
             prompt: "target domain (e.g. company.com)"
           },
           {
-            label: "5.  MASSIVE COMPLETE SCAN    [AUTO] Full OSINT pipeline + Live Local HTML Report Server",
-            class_name: "MassiveScanner",
+            label: "5.  MASSIVE COMPLETE RECON   [\033[4;33mAUTO\033[0m] Full OSINT pipeline + Live Local HTML Report Server",
+            class_name: "MassiveRecon",
             prompt: "target domain (e.g. company.com)"
           }
         ]
@@ -84,7 +84,7 @@ module BasedRecon
             prompt: "target IP or host"
           },
           {
-            label: "3.  WEB & SSL INSPECTOR      [ACTIVE] Live TLS SANs, WAF/CDN detection, and OWASP headers",
+            label: "3.  WEB & SSL INSPECTOR      [\033[92mACTIVE\033[0m] Live TLS SANs, WAF/CDN detection, and OWASP headers",
             class_name: "ActiveWebInspector",
             prompt: "target domain or host"
           },
@@ -97,6 +97,11 @@ module BasedRecon
             label: "5.  WI-FI / BSSID TRACKER    Geolocates physical wireless routers via MAC address (BSSID)",
             class_name: "BssidTracker",
             prompt: "target BSSID (e.g. 00:11:22:33:44:55)"
+          },
+          {
+            label: "6.  FAST WEB VULN SCANNER    [\033[92mACTIVE\033[0m] Fast and Basic CVE Lookup, CORS & Critical Files exposure  ",
+            class_name: "VulnSpider",
+            prompt: "target URL (e.g. https://example.com)"
           }
         ]
       },

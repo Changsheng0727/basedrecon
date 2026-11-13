@@ -24,7 +24,6 @@ class CNPJRecon
 
       relatory(json_data)
       json_data
-      gets
     rescue OpenURI::HTTPError => error
       if e.message.include?("404")
         puts "\e[31m[-] CNPJ not found in federal database.\e[0m"

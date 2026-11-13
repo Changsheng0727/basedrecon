@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BasedRecon // <%= CGI.escapeHTML(@domain) %></title>
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: #0e0e11;
+      --surface-header: #141418;
+      --terminal-bg: #050507;
+      --border: #222228;
+      --border-hover: #34343e;
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.12);
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --muted: #52525b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 40px 48px;
+      background-color: var(--bg);
+      /* Papel de parede elegante: Technical Grid + Radial Vignette */
+      background-image: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.08), transparent),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: rgba(14, 14, 17, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 26px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .logo-badge {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      mix-blend-mode: screen; 
+    }
+
+    .brand-logo {
+      height: 100%;
+      width: auto;
+      object-fit: contain;
+      transform: scale(1.35); 
+      filter: contrast(1.2);
+    }
+
+    .brand-title {
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.8px;
+      margin: 0 0 5px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title span {
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 0;
+      letter-spacing: 0.2px;
+    }
+
+    .meta-pills {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--terminal-bg);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    .pill strong {
+      color: #e4e4e7;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .search {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 12.5px;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .search::placeholder {
+      color: var(--muted);
+    }
+
+    .search:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn {
+      background: #141418;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0 20px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+   
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(540px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .card-bar {
+      background: var(--surface-header);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-index {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      color: #d4d4d8;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+    }
+
+    .card-index em {
+      color: var(--accent);
+      font-style: normal;
+      margin-right: 8px;
+    }
+
+    .card-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .card-dots i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #27272a;
+      display: inline-block;
+    }
+
+    .card-body {
+      margin: 0;
+      padding: 18px 20px;
+      background: var(--terminal-bg);
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #d4d4d8;
+      overflow-x: auto;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .card-body::-webkit-scrollbar { width: 5px; height: 5px; }
+    .card-body::-webkit-scrollbar-track { background: var(--terminal-bg); }
+    .card-body::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+
+    .t-ok    { color: var(--accent); font-weight: 600; }
+    .t-warn  { color: var(--amber); font-weight: 600; }
+    .t-err   { color: var(--rose); font-weight: 600; }
+    .t-info  { color: var(--cyan); font-weight: 600; }
+    .t-arrow { color: var(--cyan); font-weight: 600; }
+
+    .footer {
+      margin-top: 44px;
+      text-align: center;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      letter-spacing: 0.8px;
+    }
+
+    @media print {
+      body { background: #070709; padding: 10px; }
+      .toolbar { display: none; }
+      .card-body { max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <% if logo_b64 %>
+          <div class="logo-badge">
+            <img src="data:image/png;base64,<%= logo_b64 %>" alt="BasedRecon Logo" class="brand-logo">
+          </div>
+        <% end %>
+        <div>
+          <h1 class="brand-title"><span></span> BASEDRECON </h1>
+          <p class="brand-sub">Automated OSINT &amp; Tactical Attack Surface Reconnaissance</p>
+        </div>
+      </div>
+      <div class="meta-pills">
+        <div class="pill">TARGET <strong><%= CGI.escapeHTML(@domain.upcase) %></strong></div>
+        <div class="pill">MODULES <strong><%= @sections.size %></strong></div>
+        <div class="pill">DATE <strong><%= Time.now.strftime('%Y-%m-%d %H:%M') %></strong></div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <input type="text" id="filterInput" class="search" placeholder="e.g. CNPJ, Open, CVE, Email)..." onkeyup="filterModules()">
+      <button class="btn" onclick="window.print()">EXPORT PDF</button>
+    </div>
+
+    <main class="grid">
+      <% @sections.each_with_index do |(title, text), idx| %>
+        <section class="card">
+          <div class="card-bar">
+            <span class="card-index"><em><%= format('%02d', idx + 1) %></em> <%= CGI.escapeHTML(title.upcase) %></span>
+            <span class="card-dots"><i>
+            </i><i></i><i></i></span>
+          </div>
+          <pre class="card-body"><%= format_terminal_output(text) %></pre>
+        </section>
+      <% end %>
+    </main>
+
+    <footer class="footer">
+      BASEDRECON FRAMEWORK
+    </footer>
+  </div>
+
+  <script>
+    function filterModules() {
+      const q = document.getElementById('filterInput').value.toLowerCase();
+      document.querySelectorAll('.card').forEach(card => {
+        card.style.display = card.innerText.toLowerCase().includes(q) ? 'flex' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>
