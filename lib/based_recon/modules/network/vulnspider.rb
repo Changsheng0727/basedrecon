@@ -101,12 +101,12 @@ class VulnSpider
     res = http_get("/", { "Origin" => evil_origin })
     return unless res
 
-    acao = res["access-control-allow-origin"]
+    action = res["access-control-allow-origin"]
     acac = res["access-control-allow-credentials"]
 
-    if acao == evil_origin && acac == "true"
+    if action == evil_origin && acac == "true"
       puts "\e[91m[!] CRITICAL CORS VULN :\e[0m Server reflects arbitrary Origin with Credentials=true!"
-    elsif acao == "*"
+    elsif action == "*"
       puts "\e[93m[!] PERMISSIVE CORS    :\e[0m Access-Control-Allow-Origin is set to wildcard (*)"
     else
       puts "\e[92m[+]\e[0m CORS Policy     : Secure (No arbitrary origin reflection)"

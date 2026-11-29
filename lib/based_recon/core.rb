@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "tty-prompt"
+require "socket"
 
 Dir.glob(File.join(__dir__, "modules", "**", "*.rb")).sort.each do |file|
   require file
@@ -8,105 +9,128 @@ end
 
 module BasedRecon
   class Core
+    GREENS = [ 34, 40, 46, 46, 46, 46, 46,
+               120, 157, 157, 46, 40, 34, 40, 46, 46, 46,  
+               120, 157, 157, 46 ].freeze
     DATA_DIR = File.expand_path("../../data", __dir__)
     DEFAULT_BANNER = File.join(DATA_DIR, "banner.txt")
+    MIN_BOX_WIDTH = 90
 
     OPTIONS = [
       {
-        label: "1.  INDIVIDUAL & IDENTITY OSINT    People, social profiles, emails, phones, and leaks",
+        title: "Individual & Identity OSINT",
+        desc: "People, social profiles, emails, phones, and leaks",
         context: "individual",
         modules: [
           {
-            label: "1.  USERNAME RECON           Searches for a username across 75+ social networks",
+            title: "Username Recon",
+            desc: "Searches for a username across 70+ main social networks",
             class_name: "UsernameFinder",
             prompt: "target username"
           },
           {
-            label: "2.  EMAIL FOOTPRINT          Checks data breaches, Gravatar, GitHub, and PGP keys",
+            title: "Email Footprint",
+            desc: "Checks data breaches, Gravatar, GitHub, and PGP keys",
             class_name: "EmailFootprint",
             prompt: "target email"
           },
           {
-            label: "3.  PHONE LOOKUP             Extracts carrier, burner risk, spam DBs, and deep dorks",
+            title: "Phone Lookup",
+            desc: "Extracts carrier, burner risk, spam DBs, and deep dorks",
             class_name: "PhoneLookup",
             prompt: "phone number (e.g. +5511999999999)"
           },
           {
-            label: "4.  GITHUB COMMIT LEAKER     Extracts real author names and hidden emails from push events",
-            class_name: "GitCommitRecon",
+            title: "GitHub Leaker",
+            desc: "Extracts real author names and hidden emails from push events",
+            class_name: "Github",
             prompt: "target GitHub username"
           }
         ]
       },
       {
-        label: "2.  CORPORATE & BRAND INTEL        Companies, partners (QSA), cloud tenants, and buckets",
+        title: "Corporate & Brand Intel",
+        desc: "Companies, partners (QSA), cloud tenants, and buckets",
         context: "corporate",
         modules: [
           {
-            label: "1.  CNPJ CORPORATE (BR)      Retrieves partners (QSA), share capital, and federal status",
+            title: "CNPJ Corporate (BR)",
+            desc: "Retrieves partners (QSA), share capital, and federal status",
             class_name: "CNPJRecon",
             prompt: "target CNPJ"
           },
           {
-            label: "2.  CORPORATE IDENTITY       Maps official RDAP owner and DMARC policy",
+            title: "Corporate Identity",
+            desc: "Maps official RDAP owner and DMARC policy",
             class_name: "CorporateIdentity",
             prompt: "target company domain (e.g. company.com)"
           },
           {
-            label: "3.  CLOUD BUCKET HUNTER      Enumerates public & protected AWS S3 and Google Cloud buckets",
+            title: "Cloud Bucket Hunter",
+            desc: "Enumerates public & protected AWS S3 and Google Cloud buckets",
             class_name: "CloudBucketRecon",
             prompt: "company keyword or domain (e.g. nubank)"
           },
           {
-            label: "4.  WAYBACK SHADOW ARCHIVE   Hunts deleted PDFs, spreadsheets, and configs in Archive.org",
+            title: "Wayback Shadow Archive",
+            desc: "Hunts deleted PDFs, spreadsheets, and configs in Archive.org",
             class_name: "WaybackRecon",
             prompt: "target domain (e.g. company.com)"
           },
           {
-            label: "5.  MASSIVE COMPLETE RECON   [\033[4;33mAUTO\033[0m] Full OSINT pipeline + Live Local HTML Report Server",
+            title: "Massive Complete Recon",
+            desc: "[\e[4;33mAUTO\e[0m\e[37m] Full OSINT pipeline + Live Local HTML Report Server",
             class_name: "MassiveRecon",
             prompt: "target domain (e.g. company.com)"
           }
         ]
       },
       {
-        label: "3.  NETWORK & INFRASTRUCTURE       IPs, DNS, subdomains, ports, CVEs, WAF, and BSSIDs",
+        title: "Network & Infrastructure",
+        desc: "IPs, DNS, subdomains, ports, CVEs, WAF, and BSSIDs",
         context: "network",
         modules: [
           {
-            label: "1.  DOMAIN & SUBDOMAINS      Maps DNS records (A, MX, NS, SPF/TXT) and subdomains",
+            title: "Domain & Subdomains",
+            desc: "Maps DNS records (A, MX, NS, SPF/TXT) and subdomains",
             class_name: "DomainRecon",
             prompt: "target domain (e.g. company.com)"
           },
           {
-            label: "2.  SHODAN HOST RECON        Enumerates open ports, services, CVEs, and Nmap Active Scan",
+            title: "Shodan Host Recon",
+            desc: "Enumerates open ports, services, CVEs, and Nmap Active Scan",
             class_name: "ShodanHost",
             prompt: "target IP or host"
           },
           {
-            label: "3.  WEB & SSL INSPECTOR      [\033[92mACTIVE\033[0m] Live TLS SANs, WAF/CDN detection, and OWASP headers",
+            title: "Web & SSL Inspector",
+            desc: "[\e[92mACTIVE\e[0m\e[37m] Live TLS SANs, WAF/CDN detection, and OWASP headers",
             class_name: "ActiveWebInspector",
             prompt: "target domain or host"
           },
           {
-            label: "4.  IP GEOLOCATION & ASN     Extracts physical coordinates, ISP, and BGP ASN details",
+            title: "IP Geolocation & ASN",
+            desc: "Extracts physical coordinates, ISP, and BGP ASN details",
             class_name: "IPGeolocate",
             prompt: "target IP"
           },
           {
-            label: "5.  WI-FI / BSSID TRACKER    Geolocates physical wireless routers via MAC address (BSSID)",
+            title: "Wi-Fi / BSSID Tracker",
+            desc: "Geolocates physical wireless routers via MAC address (BSSID)",
             class_name: "BssidTracker",
             prompt: "target BSSID (e.g. 00:11:22:33:44:55)"
           },
           {
-            label: "6.  FAST WEB VULN SCANNER    [\033[92mACTIVE\033[0m] Fast and Basic CVE Lookup, CORS & Critical Files exposure  ",
+            title: "Fast Web Vuln Scanner",
+            desc: "[\e[92mACTIVE\e[0m\e[37m] Fast CVE Lookup, CORS & Critical Files exposure",
             class_name: "VulnSpider",
             prompt: "target URL (e.g. https://example.com)"
           }
         ]
       },
       {
-        label: "4.  METADATA & FILE FORENSICS      Extracts hidden EXIF, author, and GPS data from files",
+        title: "Metadata & File Forensics",
+        desc: "Extracts hidden EXIF, author, and GPS data from files",
         context: "metadata",
         direct_module: {
           class_name: "Metadata",
@@ -114,7 +138,9 @@ module BasedRecon
         }
       },
       {
-        label: "5.  API KEY MANAGER                Configure optional third-party API keys (Shodan)",
+        title: "API Key Manager",
+        desc: "Configure optional third-party API keys (Shodan)",
+        context: "utils",
         direct_module: {
           class_name: "ApiKeyManager",
           prompt: nil
@@ -132,17 +158,28 @@ module BasedRecon
       loop do
         clear_screen
         display_banner("main")
+        display_hud("Modular OSINT Framework v1.0.0-dev")
+        puts ""
+        render_menu_box("MAIN MENU // BASEDRECON", OPTIONS, exit_key: "0", exit_title: "Exit", exit_desc: "Exit from BasedRecon to your terminal")
 
         begin
-          choice = PROMPT.select("\e[0m Select an option:", cycle: true, per_page: 10) do |menu|
-            OPTIONS.each { |options| menu.choice(options[:label], options) }
-            menu.choice("0.  EXIT                           Exit from BasedRecon to your terminal", :exit)
-          end
+          input = ask_option("main")
 
-          if choice == :exit
+          if input == "0"
             puts "\n\e[92m[*] Exiting BasedRecon...\e[0m"
             break
-          elsif choice[:direct_module]
+          end
+
+          index = input.to_i - 1
+          choice = (input.match?(/\A\d+\z/) && index >= 0) ? OPTIONS[index] : nil
+
+          unless choice
+            puts "\e[31m[-] Invalid option '#{input}'.\e[0m"
+            sleep 0.8
+            next
+          end
+
+          if choice[:direct_module]
             ctx = choice[:context] || "utils"
             clear_screen
             display_banner(ctx)
@@ -164,14 +201,27 @@ module BasedRecon
         loop do
           clear_screen
           display_banner(category[:context])
-          prompt_title = "\n\e[4;92mbasedrecon\e[0m (\e[91m#{category[:context]}\e[0m)>"
+          display_hud("Module Category: #{category[:context].upcase}")
+          puts ""
+          render_menu_box(
+            "#{category[:title].upcase} // BASEDRECON",
+            category[:modules],
+            exit_key: "0",
+            exit_title: "Back",
+            exit_desc: "Return to main menu"
+          )
 
-          mod_choice = PROMPT.select(prompt_title, cycle: true, per_page: 10) do |menu|
-            category[:modules].each { |mod| menu.choice(mod[:label], mod) }
-            menu.choice("99. RETURN TO MAIN MENU", :back)
+          input = ask_option(category[:context])
+          break if %w[0 99 back].include?(input.downcase)
+
+          index = input.to_i - 1
+          mod_choice = (input.match?(/\A\d+\z/) && index >= 0) ? category[:modules][index] : nil
+
+          unless mod_choice
+            puts "\e[31m[-] Invalid option '#{input}'.\e[0m"
+            sleep 0.8
+            next
           end
-
-          break if mod_choice == :back
 
           execute_module(mod_choice, category[:context])
         end
@@ -194,6 +244,65 @@ module BasedRecon
         pause_screen
       end
 
+      def ask_option(context_name)
+        label = "\n\e[4;92mbasedrecon\e[0m (\e[91m#{context_name}\e[0m)>"
+        PROMPT.ask(label) { |q| q.modify(:strip) }.to_s
+      end
+
+      def display_hud(engine_label)
+        machine  = Socket.gethostname
+        local_ip = detect_local_ip
+        now = Time.now.strftime("%d/%m/%Y %H:%M:%S")
+
+        line1 = "\e[90mOPERATOR :\e[0m \e[97mUnknown...\e[0m " \
+                "\e[90mHOST   :\e[0m \e[97m#{machine.ljust(16)}\e[0m " \
+                "\e[90mLOCAL IP :\e[0m \e[97m#{local_ip}\e[0m"
+
+        line2 = "\e[90mDATE     :\e[0m \e[97m#{now.ljust(19)}\e[0m " \
+                "\e[90mENGINE :\e[0m \e[97m#{engine_label}\e[0m"
+
+        width = [MIN_BOX_WIDTH, visible_length(line1), visible_length(line2)].max
+
+        puts "\e[90m┌#{'─' * (width + 2)}┐\e[0m"
+        puts box_row(line1, width)
+        puts box_row(line2, width)
+        puts "\e[90m└#{'─' * (width + 2)}┘\e[0m"
+      end
+
+      def render_menu_box(header_title, items, exit_key:, exit_title:, exit_desc:)
+        title_col = [items.map { |i| i[:title].length }.max.to_i, exit_title.length, 24].max + 2
+
+        rows = items.map.with_index(1) do |item, idx|
+          "\e[92m[#{idx}]\e[0m \e[97m#{item[:title].ljust(title_col)}\e[0m \e[90m-\e[0m \e[37m#{item[:desc]}\e[0m"
+        end
+
+        rows << "\e[91m[#{exit_key}]\e[0m \e[90m#{exit_title.ljust(title_col)} - #{exit_desc}\e[0m"
+
+        max_row = rows.map { |r| visible_length(r) }.max.to_i
+        width = [MIN_BOX_WIDTH, max_row, header_title.length + 10].max
+
+        dashes_after = [width - header_title.length - 4, 2].max
+        puts "\e[90m┌──[ \e[92m#{header_title}\e[90m ]#{'─' * dashes_after}┐\e[0m"
+        rows.each { |r| puts box_row(r, width) }
+        puts "\e[90m└#{'─' * (width + 2)}┘\e[0m"
+      end
+
+      def box_row(content, width)
+        pad = [width - visible_length(content), 0].max
+        return "\e[90m│\e[0m #{content}#{' ' * pad} \e[90m│\e[0m"
+      end
+
+      def visible_length(str)
+        return str.gsub(/\e\[[0-9;]*m/, "").length
+      end
+
+      def detect_local_ip
+        addr = Socket.ip_address_list.find { |a| a.ipv4? && !a.ipv4_loopback? }
+        return addr ? addr.ip_address : "127.0.0.1"
+      rescue StandardError
+        return "127.0.0.1"
+      end
+
       def clear_screen
         Gem.win_platform? ? system("cls") : system("clear")
       end
@@ -201,12 +310,26 @@ module BasedRecon
       def display_banner(context = "main")
         custom_banner = File.join(DATA_DIR, "#{context}.txt")
         banner_file = File.exist?(custom_banner) ? custom_banner : DEFAULT_BANNER
-        color = "\e[92m"
 
-        if File.exist?(banner_file)
-          puts "#{color}#{File.read(banner_file)}\e[0m"
+        unless File.exist?(banner_file)
+          puts "\e[33m[!] Banner file not found at: #{banner_file}\e[0m"
+          return
+        end
+
+        if context == "main"
+          lines = File.readlines(banner_file, chomp: true, encoding: "UTF-8").map(&:rstrip)
+          art_lines = lines.reject { |l| l.include?("=[") }
+          max_len = [art_lines.map(&:length).max.to_i, 1].max
+
+          lines.each do |line|
+            next puts("\e[97m#{line}\e[0m") if line.include?("=[")
+
+            puts line.chars.map.with_index { |c, i|
+              color = GREENS[[i * GREENS.size / max_len, GREENS.size - 1].min]
+              "\e[38;5;#{color}m#{c}" }.join + "\e[0m"
+          end
         else
-          puts "\e[31m[!] Banner file not found at: #{banner_file}\e[0m"
+          puts "\e[92m#{File.read(banner_file, encoding: 'UTF-8')}\e[0m"
         end
       end
 

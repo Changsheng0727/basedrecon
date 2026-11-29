@@ -17,7 +17,7 @@
   .       `MMMMMMMP"                   HMM*`
    -       |MMMMMH'                   ,M#'-
     '.     :MMMH|                       .-
-      .     |MM                        -           BasedRecon v0.1.0-dev
+      .     |MM                        -           BasedRecon v1.0.0-dev
        ` .   `#?..    .             ..'   [ MODULE: CORPORATE ENTITIES RECON ]
            -.     _.             .-
               '-|.#qo__,,ob=~~-''

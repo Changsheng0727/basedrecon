@@ -22,5 +22,5 @@ Zygomatic  |      .~  (__,.--" .^. "--.,__)  ~.
               |         \   .       . <-x---- Mental Foramen
               |__         \.    ^    ./
                             ^~~~^~~~^      
-                                                BasedRecon v0.1.0-dev
+                                                BasedRecon v1.0.0-dev
                                          [ MODULE: HUMAN IDENTITY, SOCIAL PROFILES & LEAK CORRELATION ]

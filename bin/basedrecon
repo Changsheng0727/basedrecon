@@ -1,43 +1,113 @@
 #!/usr/bin/env ruby
-# frozen_string_literal: true 
+# frozen_string_literal: true
 
-$LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+require "based_recon"
+require "based_recon/console"
 
-require "../lib/based_recon.rb"
+TERMS_FILE     = File.expand_path("../.accept_terms", __dir__)
+VERSION        = "1.0.0"
+DATA_DIR       = File.expand_path("../data", __dir__)
+DEFAULT_BANNER = File.join(DATA_DIR, "banner.txt")
 
-TERMS_FILE = File.expand_path('../.accept_terms', __dir__)
-Gem.win_platform? ? (system "cls") : (system "clear")
+def clear_screen
+  system(Gem.win_platform? ? "cls" : "clear")
+end
 
-unless File.exist?(TERMS_FILE)
-    
-    puts "\033[32m" + <<~TERMS 
-        The developer of this project assumes no responsibility, 
-        under any circumstances, for any misuse, damages, or privacy violations 
-        resulting from the use of this tool. 
+def check_terms!
+  return if File.exist?(TERMS_FILE)
 
-        You are solely responsible 
-        for your own actions and agree to operate within legal boundaries.
+  puts "\e[32m" + <<~TERMS
+    The developer of this project assumes no responsibility,
+    under any circumstances, for any misuse, damages, or privacy violations
+    resulting from the use of this tool.
 
-        Do you agree? (Y for yes, and N for no)
-    TERMS
-    print "\e[4;92mbasedrecon>\033[0m "
-    begin
-        accept = gets.chomp.downcase 
-        phrase = "Terms accepted. Welcome to BasedRecon!"
-        if ["y", "yes", "yeah"].include?(accept)
-            File.write(TERMS_FILE, "i agree!")
-            p = phrase.chars
-            p.each { |c| print "\033[92m#{c}"; sleep 0.03 }
-            sleep 1
-        else 
-            puts "\e[31m[-] You must accept the terms to use this tool. Exiting...\e[0m"
-            exit 
-        end 
-    rescue => error 
-        puts "\033[31m[-] Error: #{error.message}\033[0m"
-        exit 
-    end 
-end 
+    You are solely responsible
+    for your own actions and agree to operate within legal boundaries.
 
-Gem.win_platform? ? (system "cls") : (system "clear")
-BasedRecon::Core.run_program
+    Do you agree? (Y for yes, and N for no)\e[0m
+  TERMS
+  print "\e[4;92mbasedrecon>\e[0m "
+
+  accept = $stdin.gets&.chomp&.downcase
+  user = ENV["USER"] || ENV["USERNAME"] || "unknown"
+
+  if %w[y yes yeah].include?(accept)
+    File.write(TERMS_FILE, "I am #{user} and I agree!")
+    "Terms accepted. Welcome to BasedRecon!\n".each_char { |c| print "\e[92m#{c}"; sleep 0.03 }
+    print "\e[0m"
+    sleep 1
+  else
+    puts "\e[31m[-] You must accept the terms to use this tool. Exiting...\e[0m"
+    exit
+  end
+rescue Interrupt
+  puts "\n\e[31m[-] Cancelled. Exiting...\e[0m"
+  exit
+rescue StandardError => error
+  puts "\e[31m[-] Error: #{error.message}\e[0m"
+  exit
+end
+
+case ARGV.first&.downcase
+when "-v", "--version", "version"
+  puts "BasedRecon v#{VERSION}"
+  exit
+when *%w[-h --help help -help --h h option usage options]
+  clear_screen
+  banner = File.exist?(DEFAULT_BANNER) ? "\e[92m#{File.read(DEFAULT_BANNER, encoding: 'UTF-8')}\e[0m\n" : ""
+  puts <<~HELP
+#{banner}
+    BasedRecon v#{VERSION} - Modular OSINT, attack surface mapping, and digital forensics framework.
+    Launches an interactive HUD interface when run without options.
+
+    Usage:
+      basedrecon [options] or just ./basedrecon (for CLI menu)
+
+    Options:
+      -h, --help                Show this help message and exit
+      -v, --version             Show version number and exit
+      -c, --console             Run BasedRecon Console (BSRConsole)
+
+    Capabilities & Modules:
+
+      [1. Individual & Identity OSINT]
+        Username Recon          Multi-threaded profile enumeration across 75+ social networks.
+        Email Footprint         Checks known data breaches, Gravatar, GitHub, and PGP keyservers.
+        Phone Lookup            Offline ITU-T carrier/region parsing, VoIP/burner detection, and spam DBs.
+        GitHub Commit Leaker    Extracts real author names and hidden emails from public push events.
+        Academic & Doc Dorker   Targeted OSINT dorks for Lattes, Gov, Courts, and open directories.
+
+      [2. Corporate & Brand Intelligence]
+        Massive OSINT Module    Auto-Chaining orchestrator with live Puma web server HTML report.
+        Corporate Identity      Official RDAP JSON queries, DMARC spoofing audits, and M365 Tenant IDs.
+        CNPJ Corporate (BR)     Official company status, share capital, contacts, and Board of Partners.
+        Cloud Bucket Hunter     Permutation scanner for open/protected AWS S3 and GCP buckets.
+        Wayback Archive         Hunts forgotten or deleted files (.pdf, .xlsx, .env, .sql) via CDX API.
+
+      [3. Network, Web & Attack Surface]
+        Domain & Subdomains     Maps DNS records alongside passive subdomain discovery (crt.sh).
+        Vuln & Exposure Sniper  Checks for exposed .env/.git, CORS flaws, and banner-to-CVE lookup.
+        Web & SSL Inspector     Direct TLS handshake on port 443 for SANs, WAF/CDN, and OWASP headers.
+        Shodan + Nmap           Enumerates open ports, CPEs, and CVEs with optional active Nmap hook.
+        IP & BSSID Geolocation  Maps physical coordinates, BGP ASN details, and Wi-Fi router MACs.
+
+      [4. Forensics & Utilities]
+        File Metadata           Extracts hidden EXIF data, device signatures, and GPS coordinates.
+  HELP
+  exit
+end
+
+check_terms!
+
+case ARGV.first&.downcase
+when *%w[-c --console --c -console]
+  clear_screen
+  BasedRecon::Console.start
+when nil 
+  BasedRecon::Core.run_program
+else
+  puts "\e[31m[-] Unknown option: #{ARGV.first}\e[0m"
+  puts "\e[90m[*] Use --help to see available options.\e[0m"
+  exit 1
+end
