@@ -57,19 +57,19 @@ class Github
   def fetch_json(url)
     raw = URI.open(url, **HEADERS, read_timeout: 8).read
     JSON.parse(raw)
-  rescue OpenURI::HTTPError => e
-    status = e.io&.status&.first
+  rescue OpenURI::HTTPError => error
+    status = error.io&.status&.first
     if status == "404"
       puts "\e[31m[-]\e[0m User '#{@username}' not found on GitHub."
     elsif status == "403"
       puts "\e[33m[!]\e[0m GitHub API rate limit reached. Try again later or use an authenticated token."
     else
-      puts "\e[33m[!]\e[0m HTTP error (#{e.message}) while fetching #{url}"
+      puts "\e[33m[!]\e[0m HTTP error (#{error.message}) while fetching #{url}"
     end
-    nil
-  rescue StandardError => e
-    puts "\e[31m[-]\e[0m Request failed: #{e.message}"
-    nil
+    return nil
+  rescue StandardError => error
+    puts "\e[31m[-]\e[0m Request failed: #{error.message}"
+    return nil
   end
 
   def display_profile(data)
