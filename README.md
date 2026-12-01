@@ -28,6 +28,7 @@ It can be operated via a structured **Visual HUD Menu** (default) or switched on
 | ![Main HUD](images/example01.png) | ![Module Preview 02](images/example02.png) | ![Module Preview 03](images/example03.png) |
 | ![Module Preview 04](images/example04.png) | ![Module Preview 05](images/example05.png) | ![Module Preview 06](images/example06.png) |
 | ![Module Preview 07](images/example07.png) | ![Massive HTML Report](images/report.png) | ![BSRConsole](images/console.png) |
+| ![NMAP complete automatic scan](images/example08.png) |
 
 ---
 
