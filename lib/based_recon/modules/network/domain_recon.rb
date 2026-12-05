@@ -1,32 +1,74 @@
+# frozen_string_literal: true
+
 require "resolv"
 require "open-uri"
 require "json"
+require "cgi"
 
 class DomainRecon
-  def initialize(target); @domain = target.to_s.strip.downcase.sub(%r{^https?://}, "").split("/").first; end
+  HOST_RE = /\A(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\z/
+  USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " \
+               "(KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
+
+  SOURCES = {
+    "crt.sh"       => :fetch_crtsh,
+    "hackertarget" => :fetch_hackertarget
+  }.freeze
+
+  def initialize(target)
+    @domain = normalize(target)
+  end
+
   def run
+    unless @domain
+      puts "\n\e[31m[-]\e[0m Invalid domain. Use a hostname like company.com"
+      return
+    end
+
     puts "\n\e[92m[*] Starting Domain Recon for: #{@domain}\e[0m"
     check_dns
     check_subdomains
   end
 
   private
+  def normalize(target)
+    raw  = target.to_s.strip.downcase.sub(%r{\A[a-z][a-z0-9+.\-]*://}, "")
+    host = raw.split(%r{[/?#\\]}).first.to_s.sub(/\A.*@/, "").sub(/:\d+\z/, "").chomp(".")
+    host.match?(HOST_RE) ? host : nil
+  end
+
+  def term_safe(text)
+    text.to_s.gsub(/[[:cntrl:]&&[^\t]]/, "").strip
+  end
+
   def check_dns
     puts "\n\e[4;37m[1/2] - DNS RECORDS\e[0m"
 
-    Resolv::DNS.open(nameserver: ["1.1.1.1", "8.8.8.8"]) do |dns|
+    Resolv::DNS.open(nameserver: %w[1.1.1.1 8.8.8.8]) do |dns|
       dns.timeouts = 5
+
       ips = dns.getresources(@domain, Resolv::DNS::Resource::IN::A).map { |r| r.address.to_s }
       puts "\e[92m[+]\e[0m IPv4 (A)     : #{ips.join(', ')}" if ips.any?
+
       ns = dns.getresources(@domain, Resolv::DNS::Resource::IN::NS).map { |r| r.name.to_s }
       puts "\e[92m[+]\e[0m Name Servers : #{ns.join(', ')}" if ns.any?
-      mx = dns.getresources(@domain, Resolv::DNS::Resource::IN::MX).map { |r| r.exchange.to_s }
-      puts "\e[92m[+]\e[0m Mail (MX)    : #{mx.join(', ')}" if mx.any?
+
+      mx = dns.getresources(@domain, Resolv::DNS::Resource::IN::MX).sort_by(&:preference)
+      if mx.any?
+        if mx.all? { |r| r.exchange.to_s.empty? }
+          puts "\e[92m[+]\e[0m Mail (MX)    : Null MX (domain declares it does not accept mail)"
+        else
+          list = mx.map { |r| "#{r.exchange} (#{r.preference})" }
+          puts "\e[92m[+]\e[0m Mail (MX)    : #{list.join(', ')}"
+        end
+      end
+
       begin
-        txt = dns.getresources(@domain, Resolv::DNS::Resource::IN::TXT).map { |r| r.strings.join }
-        txt.each { |t| puts "\e[92m[+]\e[0m TXT Record   : #{t}" }
-      rescue StandardError
-        puts "\e[33m[!]\e[0m TXT Record   : Query timed out (packet too large)"
+        dns.getresources(@domain, Resolv::DNS::Resource::IN::TXT).each do |record|
+          puts "\e[92m[+]\e[0m TXT Record   : #{term_safe(record.strings.join)}"
+        end
+      rescue StandardError => error
+        puts "\e[33m[!]\e[0m TXT Record   : Query failed (#{error.class})"
       end
     end
   rescue StandardError => error
@@ -35,41 +77,51 @@ class DomainRecon
 
   def check_subdomains
     puts "\n\e[4;37m[2/2] - SUBDOMAINS\e[0m"
-    subdomains = []
-    begin
-      url = "https://api.hackertarget.com/hostsearch/?q=#{@domain}"
-      res = URI.open(url, "User-Agent" =>  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36", read_timeout: 10).read
-      
-      unless res.include?("error") || res.include?("API count exceeded")
-        ht_res.each_line do |line|
-          host = line.split(",").first.to_s.strip.downcase
-          subdomains << host if host.end_with?(@domain) && host != @domain
-        end
+    raw_hosts = []
+    errors    = []
+
+    SOURCES.each do |name, fetcher|
+      begin
+        raw_hosts.concat(send(fetcher))
+      rescue StandardError => error
+        errors << "#{name}: #{error.class}"
       end
-    rescue StandardError
     end
 
-    begin
-      crt_url = "https://crt.sh/?q=#{@domain}&output=json"
-      crt_res = URI.open(crt_url, "User-Agent" => "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36", read_timeout: 15).read
-      data = JSON.parse(crt_res)
-
-      data.each do |entry|
-        entry["name_value"].to_s.split("\n").each do |sub|
-          clean_sub = sub.gsub("*.", "").strip.downcase
-          subdomains << clean_sub if clean_sub.end_with?(@domain) && clean_sub != @domain
-        end
-      end
-    rescue StandardError
-    end
-
-    subdomains.uniq!
-    subdomains.sort!
+    subdomains = clean_hosts(raw_hosts)
 
     if subdomains.empty?
-      puts "\e[33m[!]\e[0m No subdomains found."
+      if errors.size == SOURCES.size
+        puts "\e[31m[-]\e[0m All sources failed (#{errors.join('; ')}). This is NOT proof of zero subdomains."
+      elsif errors.any?
+        puts "\e[33m[!]\e[0m No subdomains found, but some sources failed (#{errors.join('; ')})."
+      else
+        puts "\e[33m[!]\e[0m No subdomains found (all sources responded)."
+      end
     else
       subdomains.each { |subdomain| puts "\e[92m[+]\e[0m #{subdomain}" }
+      puts "\e[90m[*] Partial result, failed sources: #{errors.join('; ')}\e[0m" if errors.any?
     end
+  end
+
+  def clean_hosts(hosts)
+    hosts.map { |host| host.to_s.strip.downcase.delete_prefix("*.") }
+         .select { |host| host.end_with?(".#{@domain}") && host.match?(HOST_RE) }
+         .uniq
+         .sort
+  end
+
+  def fetch_crtsh
+    url  = "https://crt.sh/?q=%25.#{CGI.escape(@domain)}&output=json"
+    body = URI.open(url, "User-Agent" => USER_AGENT, open_timeout: 10, read_timeout: 25).read
+    JSON.parse(body).flat_map { |entry| entry["name_value"].to_s.split("\n") }
+  end
+
+  def fetch_hackertarget
+    url  = "https://api.hackertarget.com/hostsearch/?q=#{CGI.escape(@domain)}"
+    body = URI.open(url, "User-Agent" => USER_AGENT, open_timeout: 10, read_timeout: 10).read
+    raise "rate limit or API error" if body.start_with?("error", "API count")
+
+    body.each_line.map { |line| line.split(",").first.to_s }
   end
 end
