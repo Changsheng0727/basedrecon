@@ -192,7 +192,7 @@ BasedRecon
 ```bash
 git clone [https://github.com/iblamemateus/basedrecon.git](https://github.com/iblamemateus/basedrecon.git)
 cd basedrecon
-bundle install
+ruby install.rb (for automatic install)
 ```
 
 ---
