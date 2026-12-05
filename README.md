@@ -346,4 +346,3 @@ BasedRecon is built strictly for **educational purposes, authorized security ass
   </p>
   <sub>Beyond the Surface. Into the Intelligence.</sub>
 </div>
->>>>>>> 41ca8b2 (addition of new models, readme in Portuguese, and an interactive console + automatic installer)
