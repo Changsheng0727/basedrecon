@@ -333,25 +333,6 @@ basedrecon (corporate/identity) >
 ## Legal Disclaimer
 
 BasedRecon is built strictly for **educational purposes, authorized security assessments, and defensive research**. The developer assumes no responsibility for any misuse, damages, or privacy violations resulting from the use of this tool. You are solely responsible for your own actions and agree to operate within applicable legal boundaries.
-=======
-# Clone the repository
-git clone https://github.com/iblamemateus/basedrecon.git
-
-# Enter the project directory
-cd basedrecon
-
-# Automatic setup Install dependencies
-ruby install.rb
-
-# Launch BasedRecon
-ruby bin/basedrecon
-```
-
-## Responsible Usage
-
-BasedRecon is intended for educational purposes, authorized security assessments, and legitimate OSINT investigations.
-Only perform active reconnaissance, scanning, or security testing against systems and infrastructure you own or have explicit permission to assess.
-Publicly indexed information and automated vulnerability indicators should always be manually verified before drawing security conclusions.
 
 ---
 
