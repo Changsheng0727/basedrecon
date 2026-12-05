@@ -1,4 +1,5 @@
 
+bin/reports/
 .accept_terms
 .env
 Gemfile.lock
