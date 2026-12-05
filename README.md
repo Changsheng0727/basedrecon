@@ -294,42 +294,6 @@ basedrecon (corporate/identity) >
 
 ---
 
-## Modules
-
-### Individual & Identity OSINT
-| Console Path | Module | Description |
-| :--- | :--- | :--- |
-| `individual/username` | **Username Recon** | Searches for a username across 70+ social networks |
-| `individual/email` | **Email Footprint** | Checks data breaches, Gravatar, GitHub, and PGP keys |
-| `individual/phone` | **Phone Lookup** | Extracts carrier, burner risk, spam DBs, and deep dorks |
-| `individual/github` | **GitHub Leaker** | Extracts real author names and hidden emails from push events |
-
-### Corporate & Brand Intelligence
-| Console Path | Module | Description |
-| :--- | :--- | :--- |
-| `corporate/cnpj` | **CNPJ Corporate (BR)** | Retrieves partners (QSA), share capital, and federal status |
-| `corporate/identity` | **Corporate Identity** | Maps official RDAP owner and DMARC policy |
-| `corporate/buckets` | **Cloud Bucket Hunter** | Enumerates public & protected AWS S3 and Google Cloud buckets |
-| `corporate/wayback` | **Wayback Shadow Archive** | Hunts deleted PDFs, spreadsheets, and configs in Archive.org |
-| `corporate/massive` | **Massive Complete Recon** | `[AUTO]` Full OSINT pipeline + Live Local HTML Report Server |
-
-### Network & Infrastructure
-| Console Path | Module | Description |
-| :--- | :--- | :--- |
-| `network/domain` | **Domain & Subdomains** | Maps DNS records (A, MX, NS, SPF/TXT) and subdomains |
-| `network/shodan` | **Shodan Host Recon** | Enumerates open ports, services, CVEs, and Nmap Active Scan |
-| `network/web` | **Web & SSL Inspector** | `[ACTIVE]` Live TLS SANs, WAF/CDN detection, and OWASP headers |
-| `network/ip` | **IP Geolocation & ASN** | Extracts physical coordinates, ISP, and BGP ASN details |
-| `network/bssid` | **Wi-Fi / BSSID Tracker** | Geolocates physical wireless routers via MAC address (BSSID) |
-| `network/vuln` | **Fast Web Vuln Scanner** | `[ACTIVE]` Fast CVE Lookup, CORS & Critical Files exposure |
-
-### Metadata & File Forensics
-| Console Path | Module | Description |
-| :--- | :--- | :--- |
-| `forensics/metadata` | **File Metadata** | Extracts hidden EXIF, author, and GPS data from local files |
-
----
-
 ## Legal Disclaimer
 
 BasedRecon is built strictly for **educational purposes, authorized security assessments, and defensive research**. The developer assumes no responsibility for any misuse, damages, or privacy violations resulting from the use of this tool. You are solely responsible for your own actions and agree to operate within applicable legal boundaries.
