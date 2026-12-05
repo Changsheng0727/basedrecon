@@ -66,16 +66,22 @@ module BasedRecon
             prompt: "target company domain (e.g. company.com)"
           },
           {
-            title: "Cloud Bucket Hunter",
-            desc: "Enumerates public & protected AWS S3 and Google Cloud buckets",
-            class_name: "CloudBucketRecon",
-            prompt: "company keyword or domain (e.g. nubank)"
+            title: "Admin Panel Search on Website",
+            desc: "Search for admin pages using two wordlists (quick and complete)",
+            class_name: "AdminFinder",
+            prompt: "URL Target (e.g https://example.com)"
           },
           {
-            title: "Wayback Shadow Archive",
-            desc: "Hunts deleted PDFs, spreadsheets, and configs in Archive.org",
-            class_name: "WaybackRecon",
+            title: "ORG Dorks Generator",
+            desc: "Interactive TTY selector for organization search dorks (docs, configs, logins, subdomains)",
+            class_name: "DorksTemplates",
             prompt: "target domain (e.g. company.com)"
+          },
+          {
+            title: "CMS & WAF Technology Inspector",
+            desc: "[\e[92mACTIVE\e[0m\e[37m] CMS & WAF/CDN detection, and OWASP headers",
+            class_name: "WebInspector",
+            prompt: "target URL"
           },
           {
             title: "Massive Complete Recon",
@@ -103,20 +109,14 @@ module BasedRecon
             prompt: "target IP or host"
           },
           {
-            title: "Web & SSL Inspector",
-            desc: "[\e[92mACTIVE\e[0m\e[37m] Live TLS SANs, WAF/CDN detection, and OWASP headers",
-            class_name: "ActiveWebInspector",
-            prompt: "target domain or host"
-          },
-          {
             title: "IP Geolocation & ASN",
             desc: "Extracts physical coordinates, ISP, and BGP ASN details",
             class_name: "IPGeolocate",
             prompt: "target IP"
           },
           {
-            title: "Wi-Fi / BSSID Tracker",
-            desc: "Geolocates physical wireless routers via MAC address (BSSID)",
+            title: "BSSID / MAC Inspector",
+            desc: "Identifies hardware vendor (OUI) and MAC address properties from a BSSID",
             class_name: "BssidTracker",
             prompt: "target BSSID (e.g. 00:11:22:33:44:55)"
           },
@@ -145,8 +145,7 @@ module BasedRecon
           class_name: "ApiKeyManager",
           prompt: nil
         }
-      }
-    ].freeze
+      } ].freeze
 
     PROMPT = TTY::Prompt.new(
       active_color: :green,
@@ -164,8 +163,9 @@ module BasedRecon
 
         begin
           input = ask_option("main")
-
-          if input == "0"
+          if %w[console --c -c --console].include?(input)
+            Console.start
+          elsif input == "0"
             puts "\n\e[92m[*] Exiting BasedRecon...\e[0m"
             break
           end
@@ -240,7 +240,11 @@ module BasedRecon
         else
           class_.new.run
         end
-
+        rescue NameError
+          puts "\e[31m[-] Module class '#{mod_config[:class_name]}' is not available yet.\e[0m"
+        rescue StandardError => error
+          puts "\e[31m[-] Module error: #{error.message}\e[0m"
+        ensure
         pause_screen
       end
 

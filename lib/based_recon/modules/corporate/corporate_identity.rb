@@ -42,11 +42,11 @@ class CorporateIdentity
     puts "\e[92m[+]\e[0m Tech Contacts   : #{names.drop(1).join(', ')}" if names.size > 1
     puts "\e[92m[+]\e[0m Registry Emails : \e[96m#{emails.join(', ')}\e[0m" if emails.any?
   rescue StandardError => error
-    puts "\e[33m[!]\e[0m RDAP Lookup Notice: #{error.message}"
+    puts "\e[93m[!]\e[0m RDAP Lookup Notice: #{error.message}"
   end
 
   def check_dmarc
-    puts "\n\e[4;37m[2/2] - DMARC POLICY & SECURITY CONTACT EXTRACTION\e[0m"
+    puts "\n\e[4;97m[2/2] - DMARC POLICY & SECURITY CONTACT EXTRACTION\e[0m"
     dmarc = Resolv::DNS.open do |dns| 
         dns.getresources("_dmarc.#{@domain}", Resolv::DNS::Resource::IN::TXT).map { |r| 
         r.strings.join }.first

@@ -5,8 +5,7 @@
   .;'  ,;'             `;,  `;,           
  .;'  ,;'  ,;'     `;,  `;,  `;,
  ::   ::   :   ( )   :   ::   ::
- ':.  ':.  ':. /_\  ,:'  ,:'  ,:'         BasedRecon v1.0.0-dev
-  ':.  ':.    /___\    ,:'  ,:'     [ MODULE: NETWORK, PORTS, SSL/WAF & BSSID TRACKING ]
+ ':.  ':.  ':. /_\  ,:'  ,:'  ,:'         BasedRecon v1.0.0
+  ':.  ':.    /___\    ,:'  ,:'     [ MODULE: NETWORK, PORTS, SERVICES AND SHODAN INSPECT ]
    ':.       /_____\      ,:'
             /       \     
-       

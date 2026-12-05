@@ -27,10 +27,10 @@ class MassiveRecon
     cnpj = extract_cnpj
 
     capture("Domain & Subdomains") { DomainRecon.new(@domain).run }        if defined?(DomainRecon)
+    capture("Web Inspector")       { WebInspector.new(@domain).run }       if defined?(WebInspector)
     capture("Corporate Identity")  { CorporateIdentity.new(@domain).run }  if defined?(CorporateIdentity)
     capture("CNPJ Corporate")      { CNPJRecon.new(cnpj).run }             if cnpj && defined?(CNPJRecon)
     capture("IP Geolocation")      { IPGeolocate.new(ip).run }             if ip && defined?(IPGeolocate)
-    capture("Web & SSL Inspector") { ActiveWebInspector.new(@domain).run } if defined?(ActiveWebInspector)
     capture("Vuln & Exposure")     { VulnSpider.new(@domain).run }         if defined?(VulnSpider)
     capture("Shodan Host Recon")   { ShodanHost.new(ip).run }              if ip && defined?(ShodanHost)
 
@@ -80,7 +80,7 @@ class MassiveRecon
     html = build_html
     Dir.mkdir("reports") unless Dir.exist?("reports")
     File.write("reports/#{@domain}.html", html)
-    url  = "http://127.0.0.1:4444" # holy MSF reference XDDDDDDDD
+    url  = "http://127.0.0.1:4444" # holy MSF reference XDDD
     app  = ->(_env) { [200, { "content-type" => "text/html; charset=utf-8" }, [html]] }
 
     config = Puma::Configuration.new do |c|

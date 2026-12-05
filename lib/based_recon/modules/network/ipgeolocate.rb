@@ -12,7 +12,7 @@ class IPGeolocate
     "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36"
   ].freeze
 
-  IGNORED_KEYS = %w[success is_eu continent_code region_code borders calling_code capital postal].freeze
+  IGNORED_KEYS = %w[success is_eu continent_code region_code borders calling_code capital postal readme].freeze
 
   def initialize(target)
     @target = target.to_s.strip.gsub(%r{^https?://}, "").split("/").first
@@ -29,7 +29,6 @@ class IPGeolocate
     if req["success"]
       req.each do |key, value|
         next if value.is_a?(Hash) || value.to_s.empty? || IGNORED_KEYS.include?(key)
-
         sleep(0.02)
         puts "\e[92m[+]\e[0m \e[37m#{key.tr('_', ' ').capitalize.ljust(18)}:\e[0m #{value}"
       end
