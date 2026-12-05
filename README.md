@@ -231,7 +231,6 @@ ruby bin/basedrecon --console
 ### Example Workflow
 
 ```text
-basedrecon (network/web) > back
 basedrecon > modules
 
 AVAILABLE MODULES AND DESCRIPTION
@@ -241,43 +240,42 @@ AVAILABLE MODULES AND DESCRIPTION
 4    individual/github      Extracts real author names and hidden emails from push events
 5    corporate/cnpj         Retrieves partners (QSA), share capital, and federal status
 6    corporate/identity     Maps official RDAP owner and DMARC policy
-7    corporate/buckets      Enumerates public & protected AWS S3 and Google Cloud buckets
-8    corporate/wayback      Hunts deleted PDFs, spreadsheets, and configs in Archive.org
+7    corporate/adminpanel   Search for admin pages using two wordlists (quick and complete)
+8    corporate/dork         Interactive TTY selector for organization search dorks (docs, configs, logins, subdomains)
 9    corporate/massive      [AUTO] Full OSINT pipeline + Live Local HTML Report Server
 10   network/domain         Maps DNS records (A, MX, NS, SPF/TXT) and subdomains
 11   network/shodan         Enumerates open ports, services, CVEs, and Nmap Active Scan
-12   network/web            [ACTIVE] Live TLS SANs, WAF/CDN detection, and OWASP headers
+12   network/web            [ACTIVE] CMS & WAF/CDN detection, and OWASP headers
 13   network/ip             Extracts physical coordinates, ISP, and BGP ASN details
-14   network/bssid          Geolocates physical wireless routers via MAC address (BSSID)
+14   network/bssid          Identifies hardware vendor (OUI) and MAC address properties from a BSSID
 15   network/vuln           [ACTIVE] Fast CVE Lookup, CORS & Critical Files exposure
 16   forensics/metadata     Extracts hidden EXIF, author, and GPS data from files
 
-basedrecon > use 13
-[*] Loaded module: network/ip
-basedrecon (network/ip) > set target 8.8.8.8
-TARGET => 8.8.8.8
-basedrecon (network/ip) > run
+basedrecon > use 6
+[*] Loaded module: corporate/identity
+basedrecon (corporate/identity) > options
 
-- IP GEOLOCATION & ASN RECON
+MODULE OPTIONS
+  Module   : corporate/identity
+  TARGET   : (not set)
+  Expected : target company domain (e.g. company.com)
 
-[+] Ip                : 8.8.8.8
-[+] Type              : IPv4
-[+] Continent         : North America
-[+] Country           : United States
-[+] Country code      : US
-[+] Region            : California
-[+] City              : San Jose
-[+] Latitude          : 37.3393939
-[+] Longitude         : -121.8949553
-[+] Readme            : https://ipwhois.io/docs
-[+] Asn               : 15169
-[+] Org               : Google LLC
-[+] Isp               : Google LLC
-[+] Domain            : google.com
--------------------------------------------------------
-[*] Google Maps URL   : https://www.google.com/maps?q=37.3393939,-121.8949553
+basedrecon (corporate/identity) > set target example.com
+TARGET => example.com
+basedrecon (corporate/identity) > run
 
-[?] Open location in browser now? (y/N)
+[*] Querying Official RDAP Registry & Cloud Identity for: example.com
+
+[1/2] - OFFICIAL RDAP REGISTRY DATA
+[+] Domain Status   : client delete prohibited, client transfer prohibited, client update prohibited
+[+] DNSSEC Signed?  : Yes
+[+] Legal Owner/Org : RESERVED-Internet Assigned Numbers Authority
+[+] Document / ID   : 376
+
+[2/2] - DMARC POLICY & SECURITY CONTACT EXTRACTION
+[+] DMARC Record    : v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s
+[+] Policy Status   : REJECT (Strict Anti-Spoofing Active)
+basedrecon (corporate/identity) >
 ```
 
 ### Console Commands
