@@ -6,7 +6,7 @@
 
   <p>
     <img src="https://img.shields.io/badge/ruby-3.x%2B-CC342D?style=flat-square&logo=ruby&logoColor=white" alt="Ruby">
-    <img src="https://img.shields.io/badge/status-v1.0.0-f59e0b?style=flat-square" alt="Versão">
+    <img src="https://img.shields.io/badge/versão-v1.0.0-f59e0b?style=flat-square" alt="Versão">
     <img src="https://img.shields.io/badge/license-MIT-58a6ff?style=flat-square" alt="Licença">
   </p>
 
