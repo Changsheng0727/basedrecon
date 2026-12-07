@@ -84,6 +84,8 @@ BasedRecon runs out of the box for most passive OSINT checks, but installing the
 | :--- | :--- |
 | **`exiftool`** | Required by the **File Metadata** forensics module (`forensics/metadata`) to extract EXIF, author, device, and GPS data |
 | **`nmap`** | Enables optional active port & service scanning hooks inside **Shodan Host Recon** (`network/shodan`) |
+| **`holehe`** | To check whether an email address is registered on more than 120 websites and online services, without sending notifications to the target email address (`individual/email`)
+| **Notice** | The "install.rb" installation file installs the dependencies by default. However, in the event of any discrepancies, manual installation is required (not mandatory, but recommended). |
 
 Quick install for external tools:
 * **Debian / Ubuntu / Kali:** `sudo apt update && sudo apt install -y libimage-exiftool-perl nmap`
