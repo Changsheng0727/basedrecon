@@ -188,6 +188,19 @@ BasedRecon
 - Bundler
 - Linux, macOS, or Windows environment
 - Internet connection for online reconnaissance modules
+### Install as a gem
+
+```bash
+gem install basedrecon
+basedrecon --help
+```
+
+To install from a locally built gem instead:
+
+```bash
+gem build basedrecon.gemspec
+gem install ./basedrecon-1.0.0.gem
+```
 
 ### Setup
 
