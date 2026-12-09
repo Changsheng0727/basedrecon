@@ -1,0 +1,20 @@
+name: Ruby syntax check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+      - name: Check Ruby syntax
+        run: |
+          set -e
+          for f in $(find . -name '*.rb' -not -path './vendor/*'); do
+            ruby -c "$f"
+          done
