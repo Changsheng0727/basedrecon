@@ -167,6 +167,19 @@ BasedRecon
 - Ambiente Linux, macOS ou Windows
 - Conexão com a internet para os módulos de reconhecimento online
 
+### Instalar como gem
+
+```bash
+gem install basedrecon
+basedrecon --help
+```
+
+Para instalar a partir de um gem compilado localmente:
+
+```bash
+gem build basedrecon.gemspec
+gem install ./basedrecon-1.0.0.gem
+```
 ### Configuração
 
 ```bash
