@@ -145,6 +145,17 @@ Local file analysis for extracting information that may not be immediately visib
 
 ---
 
+## Module Documentation
+
+Short per-module docs — purpose, inputs, example output, and any API keys
+needed — live in [`docs/`](docs/README.md). Covered so far:
+
+- [Username Recon](docs/individual-username.md)
+- [IP Geolocation & ASN](docs/network-ip.md)
+- [Shodan Host Recon](docs/network-shodan.md)
+
+---
+
 ## Architecture
 
 BasedRecon follows a modular architecture in which reconnaissance capabilities are organized into independent modules and grouped by operational context.
